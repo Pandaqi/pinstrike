@@ -21,7 +21,7 @@ enum PinType
 
 var pins : Array[PinType] = []
 var pins_by_direction : Dictionary[Direction,PinType] = {}
-var neighbors_by_direction : Dictionary[Direction, CellData] = {}
+var pin_neighbors : Dictionary[Direction, CellData] = {}
 
 static var vector_to_direction : Dictionary[String,Direction] = {
 	"10": Direction.RIGHT,
@@ -115,8 +115,8 @@ static func get_dir_opposite_to(dir:Direction) -> Direction:
 	return convert_vector_to_direction( -1 * convert_direction_to_vector(dir) )
 
 func get_opposite_neighbor(dir:Direction) -> CellData:
-	if not dir in neighbors_by_direction: return null
-	return neighbors_by_direction[dir]
+	if not dir in pin_neighbors: return null
+	return pin_neighbors[dir]
 
 func get_pin_on_opposite_neighbor(dir:Direction) -> PinType:
 	var nb := get_opposite_neighbor(dir)
@@ -124,15 +124,15 @@ func get_pin_on_opposite_neighbor(dir:Direction) -> PinType:
 	return nb.get_pin_at(dir)
 
 func calculate_neighbor_data() -> void:
-	neighbors_by_direction = {}
+	pin_neighbors = {}
 	for nb in neighbors:
 		var vec_to_them := nb.pos - pos
 		var nb_dir := convert_vector_to_direction(vec_to_them)
-		neighbors_by_direction[nb_dir] = nb as CellData
+		pin_neighbors[nb_dir] = nb as CellData
 
 func calculate_neighbor_pins() -> void:
 	var sum := 0
-	for dir in neighbors_by_direction:
+	for dir in pin_neighbors:
 		if get_pin_on_opposite_neighbor(dir) == PinType.NONE: continue
 		sum += 1
 	neighbor_pins_pointed_at_us = sum
