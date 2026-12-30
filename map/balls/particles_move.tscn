@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://6ndjfu3tbiqy"]
 
-[ext_resource type="Texture2D" uid="uid://dbl1xuan7n3h5" path="res://puzzle-framework/gameover/circle-particle.png" id="1_78coy"]
+[ext_resource type="Texture2D" uid="uid://dbl1xuan7n3h5" path="res://puzzle-framework/screens/game_over/circle-particle.png" id="1_78coy"]
 
 [sub_resource type="Curve" id="Curve_dyyar"]
 _data = [Vector2(0, 0), 0.0, 1.9784741, 0, 0, Vector2(0.19928186, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.3120422, 0.0, 0, 0]

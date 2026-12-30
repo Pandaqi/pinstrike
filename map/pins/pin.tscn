@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://wt15at1piax" path="res://map/pins/pin.gd" id="1_04o2q"]
 [ext_resource type="Texture2D" uid="uid://uhbkvt7xsngs" path="res://map/pins/pin.png" id="2_04o2q"]
-[ext_resource type="Texture2D" uid="uid://dbl1xuan7n3h5" path="res://puzzle-framework/gameover/circle-particle.png" id="2_5lvls"]
-[ext_resource type="Script" uid="uid://ck6nrpdiy8vqf" path="res://puzzle-framework/effects/squasher_stretcher.gd" id="4_lxilp"]
+[ext_resource type="Texture2D" uid="uid://dbl1xuan7n3h5" path="res://puzzle-framework/screens/game_over/circle-particle.png" id="2_5lvls"]
+[ext_resource type="Script" uid="uid://ck6nrpdiy8vqf" path="res://puzzle-framework/parts/effects/squasher_stretcher.gd" id="4_lxilp"]
 [ext_resource type="AudioStream" uid="uid://5jsg7gmcaium" path="res://map/sounds/bowling/pin-knock-1.ogg" id="5_fg6wa"]
 [ext_resource type="AudioStream" uid="uid://b74dhehmybikx" path="res://map/sounds/bowling/pin-knock-2.ogg" id="6_y3mn4"]
 [ext_resource type="AudioStream" uid="uid://dw03pswxs8ad" path="res://map/sounds/bowling/pin-knock-3.ogg" id="7_6karb"]

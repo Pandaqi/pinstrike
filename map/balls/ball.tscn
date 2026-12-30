@@ -4,8 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://6ndjfu3tbiqy" path="res://map/balls/particles_move.tscn" id="2_fnvbb"]
 [ext_resource type="Texture2D" uid="uid://cjf35dcn7kp4" path="res://map/balls/ball-spritesheet.png" id="2_srcqj"]
 [ext_resource type="AudioStream" uid="uid://n8v80hoah24c" path="res://map/sounds/bowling/bowling-ball-roll.ogg" id="3_uv2x1"]
-[ext_resource type="AudioStream" uid="uid://c22atrntt5mds" path="res://puzzle-framework/game/sfx/positive_1.ogg" id="7_dyyar"]
-[ext_resource type="AudioStream" uid="uid://d3v8u25xskc3a" path="res://puzzle-framework/game/sfx/error.ogg" id="8_agf3t"]
+[ext_resource type="AudioStream" uid="uid://c22atrntt5mds" path="res://puzzle-framework/audio/sfx/positive_1.ogg" id="7_dyyar"]
+[ext_resource type="AudioStream" uid="uid://d3v8u25xskc3a" path="res://puzzle-framework/audio/sfx/error.ogg" id="8_agf3t"]
 
 [sub_resource type="Animation" id="Animation_67ri8"]
 length = 0.001

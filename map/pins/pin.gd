@@ -5,7 +5,7 @@ class_name Pin
 @export var sprite : Sprite2D
 @export var sprite_shadow : Sprite2D
 @export var anim_player : AnimationPlayer
-@export var squasher_stretcher : SquasherStretcher
+@export var squasher_stretcher : PuzzleSquasherStretcher
 
 @export var audio_knock : AudioStreamPlayer2D
 @export var audio_narrate : AudioStreamPlayer
