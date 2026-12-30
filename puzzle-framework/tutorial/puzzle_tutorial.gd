@@ -21,6 +21,7 @@ var timer : Timer
 @export var pointer_scene := preload("res://puzzle-framework/tutorial/click-tap-indicator.tscn")
 var pointer : Node2D
 
+var start_delay := 0.5 # seconds
 
 ## Populate this list with the right objects after creating/visualizing the puzzle
 ## (Example: fill it with the object to click for every turn of the solution, so that tutorial stages can directly reference them)
@@ -69,19 +70,20 @@ func set_focus_objects(obj:Array[Node2D]) -> void:
 func get_focus_object(idx:int) -> Node2D:
 	return objects_focus[idx]
 
-func focus_pointer(obj:Node2D) -> Tween:
-	# obj.get_global_transform_with_canvas().origin
-	return PuzzleTween.play_pointer_tween(pointer, obj.global_position)
+func focus_pointer(obj:Node2D, duration := 3.0) -> Tween:
+	return PuzzleTween.play_pointer_tween(pointer, obj.global_position, duration)
 
 func count_stages() -> int:
 	return stages.size()
 
 func play_audio(a:AudioStream) -> void:
-	audio_player.stream = a
-	audio_player.play()
+	var path_split : PackedStringArray = a.resource_path.split("/")
+	var file_name := path_split[path_split.size() - 1]
+	PuzzleAudio.play_voice(file_name, audio_player)
 
 func _on_puzzle_started() -> void:
 	initialize()
+	await get_tree().create_timer(start_delay).timeout # to prevent clash/mixture with any other sound effects or animations playing just as level is loaded
 	goto_next_stage()
 
 func get_current_stage() -> PuzzleTutorialStage:
@@ -98,7 +100,7 @@ func goto_next_stage() -> void:
 		finish()
 		return
 	
-	print("Activating current stage", stage_index)
+	print("PuzzleTutorial | Activating Stage ", stage_index)
 	var stage := get_current_stage()
 	stage.activate(self)
 
@@ -127,7 +129,6 @@ func get_position_in_viewport(pos:Vector2) -> Vector2:
 func add_to_background(t:Texture2D) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = t
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	background.add_child(s)
 	s.set_position(get_position_in_viewport(background_anchor))
 	s.set_scale(Vector2.ONE * background_scale)
@@ -137,7 +138,6 @@ func add_to_background(t:Texture2D) -> Sprite2D:
 func add_to_foreground(t:Texture2D) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = t
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	foreground.add_child(s)
 	s.set_position(get_position_in_viewport(foreground_anchor))
 	s.set_scale(Vector2.ONE * foreground_scale)

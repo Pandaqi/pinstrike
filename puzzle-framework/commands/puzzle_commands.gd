@@ -4,6 +4,9 @@ class_name PuzzleCommands
 ## Contains all commands executed on every turn => Array[Array[PuzzleCommand]]
 var history : Array = []
 
+## Contains all commands currently being executed (usually because of await)
+var commands_active : Array[PuzzleCommand] = []
+
 ## True while it's busy doing/undoing commands (which allows you to check if you're able/allowed to make a new action happen or not)
 var busy := false
 
@@ -14,6 +17,7 @@ var busy := false
 @export var play_audio := false
 
 ## The "world" of the game, to access for tweening, animations, etc
+## Generator = underlying raw data; Visualizer = visual interactive version presented to player
 var visualizer
 
 ## Custom set by the game; the list of commands that represent the solution to the puzzle
@@ -23,13 +27,41 @@ var solution : Array[PuzzleCommand] = []
 ## If we allow giving a hint at any moment, we need to manually track the turn number and set it here too
 var solution_index := -1
 
+## The maximum number of turns/moves we're allowed to make
+var max_turns := -1
+
+signal do_all_finished()
 signal do_started(cmd:PuzzleCommand)
 signal do_finished(cmd:PuzzleCommand)
 signal undo_started(commands:Array[PuzzleCommand])
 signal undo_finished(commands:Array[PuzzleCommand])
 
+signal turns_changed(cur_turn:int, max_turns:int)
+signal turns_exhausted()
+
+func _on_do_finished(cmd:PuzzleCommand) -> void:
+	if not cmd.starts_new_turn: return
+	refresh_turns()
+
+func _on_undo_finished(_cmds:Array[PuzzleCommand]) -> void:
+	refresh_turns()
+
+func _on_puzzle_started() -> void:
+	refresh_turns()
+
 func has_turns() -> bool:
 	return count() > 0
+
+func refresh_turns() -> void:
+	if generating: return
+	
+	var cur_turn := get_turn()
+	turns_changed.emit(cur_turn, max_turns)
+	if max_turns != -1 and cur_turn >= max_turns:
+		turns_exhausted.emit()
+
+func get_turn() -> int:
+	return count()
 
 func count() -> int:
 	return history.size()
@@ -42,6 +74,10 @@ func prepare_for_play(vis) -> void:
 	visualizer = vis
 	play_audio = true
 	generating = false
+	
+	do_finished.connect(_on_do_finished)
+	undo_finished.connect(_on_undo_finished)
+	PuzzleFramework.puzzle_started.connect(_on_puzzle_started)
 
 func get_current_turn() -> Array[PuzzleCommand]:
 	var arr : Array[PuzzleCommand] = []
@@ -51,6 +87,10 @@ func get_current_turn() -> Array[PuzzleCommand]:
 
 func register_command(cmd:PuzzleCommand) -> void:
 	history.back().append(cmd)
+	commands_active.append(cmd)
+
+func register_command_finished(cmd:PuzzleCommand) -> void:
+	commands_active.erase(cmd)
 
 func start_new_turn() -> void:
 	history.append([])
@@ -59,6 +99,8 @@ func delete_last_turn() -> void:
 	history.pop_back()
 
 func execute_command(cmd:PuzzleCommand) -> void:
+	if not cmd.is_valid(): return
+	
 	if cmd.starts_new_turn: start_new_turn()
 	
 	busy = true
@@ -66,8 +108,15 @@ func execute_command(cmd:PuzzleCommand) -> void:
 	
 	register_command(cmd)
 	await cmd.do(self)
-	
+	register_command_finished(cmd)
+
 	do_finished.emit(cmd)
+	
+	# @NOTE: Don't fucking ask me why, but this check only resolves correctly if we do it twice :/ The first one will just not return true even if it is true.
+	var all_commands_done := commands_active.size() <= 0 or commands_active.size() <= 0
+	if not all_commands_done: return
+	
+	do_all_finished.emit()
 	busy = false
 
 func undo_last_turn() -> void:
@@ -99,6 +148,7 @@ func undo_all_turns() -> void:
 func set_solution(s:Array[PuzzleCommand]) -> void:
 	solution = s
 	solution_index = -1
+	max_turns = solution.size()
 
 func get_solution_for_turn(idx:int) -> PuzzleCommand:
 	if idx < 0  or idx >= solution.size(): return null
@@ -141,3 +191,11 @@ func play_full_solution() -> void:
 func play_undo_audio() -> void:
 	if not play_audio: return
 	PuzzleAudio.play_audio_nice(PuzzleFramework.audio.undo_audio)
+
+func await_command_sequence(commands:Array[PuzzleCommand]) -> bool:
+	var num_commands_done := 0
+	while num_commands_done < commands.size():
+		var cmd_finished = await self.do_finished
+		if not commands.has(cmd_finished): continue
+		num_commands_done += 1
+	return true

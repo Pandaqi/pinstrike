@@ -3,6 +3,7 @@ class_name PuzzleCell
 
 var pos : Vector2i
 var neighbors : Array[PuzzleCell]
+var neighbors_by_direction : Dictionary[PuzzleGrid.Direction, PuzzleCell]
 var connections : Array[PuzzleConnection]
 var connection_cells : Dictionary[PuzzleCell, PuzzleConnection]
 
@@ -13,8 +14,21 @@ func _init(p:Vector2i) -> void:
 	neighbors = []
 	connections = []
 
+func clear_neighbors() -> void:
+	neighbors = []
+	neighbors_by_direction = {}
+
+func add_neighbor(nb:PuzzleCell) -> void:
+	neighbors.append(nb)
+	var dir := PuzzleGrid.convert_vector_to_direction(nb.pos - pos)
+	neighbors_by_direction[dir] = nb
+
 func count_neighbors() -> int:
 	return neighbors.size()
+
+func get_neighbor_at(dir:PuzzleGrid.Direction) -> PuzzleCell:
+	if not (dir in neighbors_by_direction): return null
+	return neighbors_by_direction[dir]
 
 func get_neighbors() -> Array[PuzzleCell]:
 	return neighbors
