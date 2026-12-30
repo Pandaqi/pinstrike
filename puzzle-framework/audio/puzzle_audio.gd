@@ -73,7 +73,7 @@ func get_fallback_audio_player() -> AudioStreamPlayer:
 	return state_audio
 
 static func get_voice_over(path:String, subdir := "") -> AudioStream:
-	var voice_type : String = PuzzleSettings.get_value("voice_type")
+	var voice_type : String = PuzzleSettings.get_value("voice_type", "none")
 	if not voice_type or voice_type == "none": return null
 	if subdir == "": subdir = PuzzleFramework.voice_over_root 
 	
