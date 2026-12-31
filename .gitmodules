@@ -1,0 +1,3 @@
+[submodule "puzzle-framework"]
+	path = puzzle-framework
+	url = https://github.com/thewaywardmelody/puzzle-framework.git
